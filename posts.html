@@ -7,6 +7,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)'], ['$','$']],
+    displayMath: [['\\[', '\\]'], ['$$', '$$']],
+    processEscapes: true
+  },
+  startup: { typeset: false }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 <style>
 :root {
   color-scheme: dark;
@@ -83,6 +94,20 @@ footer { position: relative; z-index: 2; text-align: center; color: var(--dim); 
 .reader .body pre { margin: 0 0 1.3em; padding: 14px 16px; overflow-x: auto; background: rgba(4,7,5,.8); border: 1px solid var(--line); border-radius: 6px; font-size: .88rem; line-height: 1.6; }
 .reader .body code { color: var(--amber); }
 .reader .body blockquote { margin: 0 0 1.3em; padding-left: 16px; border-left: 2px solid var(--green); color: var(--dim); }
+.reader .body mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+.attachments { margin-top: 24px; }
+.attachments h2 { margin: 0 0 12px; color: var(--green); font-size: 1rem; font-weight: 500; }
+.pdf-list { display: grid; gap: 10px; }
+.pdf-card { display: flex; align-items: center; gap: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.pdf-icon { display: grid; flex: 0 0 42px; height: 48px; place-items: center; border: 1px solid rgba(255,198,107,.35); border-radius: 5px; background: rgba(255,198,107,.08); color: var(--amber); font-size: .75rem; font-weight: 700; }
+.pdf-info { flex: 1; min-width: 0; }
+.pdf-title { margin: 0; color: var(--text); font-size: .92rem; font-weight: 700; overflow-wrap: anywhere; }
+.pdf-description { margin: 3px 0 0; color: var(--dim); font-size: .78rem; }
+.pdf-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pdf-actions a { display: inline-block; padding: 5px 10px; border: 1px solid var(--line); border-radius: 5px; font-size: .78rem; white-space: nowrap; }
+.pdf-actions a:first-child { border-color: var(--green); color: var(--green); }
+.pdf-actions a:hover { background: rgba(61,220,132,.1); text-decoration: none; }
+@media (max-width: 560px) { .pdf-card { align-items: flex-start; flex-wrap: wrap; } .pdf-actions { width: calc(100% - 58px); margin-left: 58px; } }
 .pager { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
 .pager a { font-size: .85rem; }
 .pager .dim { color: var(--dim); font-weight: 400; display: block; font-size: .75rem; }
@@ -110,6 +135,7 @@ footer { position: relative; z-index: 2; text-align: center; color: var(--dim); 
     <h1 id="rTitle"></h1>
     <div class="chips" id="rChips"></div>
     <div class="body" id="rBody"></div>
+    <section class="attachments" id="rAttachments" hidden aria-label="Post attachments"></section>
     <nav class="pager" id="rPager" aria-label="More posts"></nav>
     <a class="btn bottom js-all" href="posts.html">&larr; all posts</a>
   </article>
@@ -118,14 +144,15 @@ footer { position: relative; z-index: 2; text-align: center; color: var(--dim); 
 
 <script>
 (function () {
+  // Add optional pdfs: [{ title: '...', file: 'pdfs/file.pdf', description: '...' }]; file paths are relative to this page.
   // Newest first. Body is plain HTML: <p>, <h3>, <pre><code>, <blockquote>.
   var POSTS = [
     { slug: 'number-theory-problem', date: '2026-10-20', title: 'Post title about a problem you enjoyed',
       summary: 'One-line summary of what the post covers and why it’s interesting. Add a second sentence here if you like, there is room for it.',
       tags: [['number theory','s']],
-      body: '<p>This is where the full post goes. Start with the problem statement, then the idea that unlocked it, then the clean solution.</p><h3>The problem</h3><p>State it plainly, so a reader who skipped the olympiad years can still follow.</p><blockquote>Let n be a positive integer such that &hellip;</blockquote><h3>The idea</h3><p>Explain the observation that made it click. Posts will later be Markdown files with LaTeX support, so formulas will render properly.</p><pre><code>n^2 + n + 41  is prime for n = 0..39</code></pre><h3>Takeaway</h3><p>One paragraph on what you would remember next time.</p>' },
+      body: '<p>This is where the full post goes. Start with the problem statement, then the idea that unlocked it, then the clean solution.</p><h3>The problem</h3><p>State it plainly, so a reader who skipped the olympiad years can still follow.</p><blockquote>Let n be a positive integer such that &hellip;</blockquote><h3>The idea</h3><p>Inline formulas such as \\(n^2+n+41\\) and display formulas both render in posts:</p><p>\\[\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}\\]</p><pre><code>n^2 + n + 41  is prime for n = 0..39</code></pre><h3>Takeaway</h3><p>One paragraph on what you would remember next time.</p>' },
     { slug: 'another-post', date: '2026-10-06', title: 'Another post title',
-      summary: 'A short teaser. Posts will be Markdown files with LaTeX support.',
+      summary: 'A short teaser with inline math: $e^{i\\pi}+1=0$.',
       tags: [['combinatorics','s'],['notes','t']],
       body: '<p>A second example post. Replace this with your real text.</p><p>Paragraphs are set at a comfortable line length with generous spacing, so longer posts stay easy to read on both desktop and phone.</p>' },
     { slug: 'building-this-website', date: '2026-09-15', title: 'Building this website',
@@ -146,9 +173,79 @@ footer { position: relative; z-index: 2; text-align: center; color: var(--dim); 
   var listView = document.getElementById('listView'), readerView = document.getElementById('readerView');
   var grid = document.getElementById('posts'), box = document.getElementById('filters'), empty = document.getElementById('empty');
   var baseTitle = document.title, filter = '';
+  var mathTypesetQueue = Promise.resolve();
+
+  function typesetMath(element) {
+    if (window.MathJax && window.MathJax.typesetPromise) {
+      mathTypesetQueue = mathTypesetQueue.then(function () {
+        return window.MathJax.typesetPromise([element]);
+      }).catch(function (error) {
+        console.error('MathJax failed to render post formulas.', error);
+      });
+    } else if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { typesetMath(element); }, { once: true });
+    } else {
+      console.error('MathJax failed to load; post formulas cannot be rendered.');
+    }
+  }
 
   function chips(tags) {
     return tags.map(function (t) { return '<span class="chip ' + t[1] + '">' + t[0] + '</span>'; }).join('');
+  }
+
+  function renderPdfAttachments(container, pdfs) {
+    container.hidden = !pdfs || !pdfs.length;
+    container.textContent = '';
+    if (container.hidden) return;
+
+    var heading = document.createElement('h2');
+    heading.textContent = 'PDF attachments';
+    container.appendChild(heading);
+
+    var list = document.createElement('div');
+    list.className = 'pdf-list';
+    pdfs.forEach(function (pdf) {
+      var card = document.createElement('div');
+      card.className = 'pdf-card';
+
+      var icon = document.createElement('span');
+      icon.className = 'pdf-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = 'PDF';
+
+      var info = document.createElement('div');
+      info.className = 'pdf-info';
+      var title = document.createElement('p');
+      title.className = 'pdf-title';
+      title.textContent = pdf.title;
+      info.appendChild(title);
+      if (pdf.description) {
+        var description = document.createElement('p');
+        description.className = 'pdf-description';
+        description.textContent = pdf.description;
+        info.appendChild(description);
+      }
+
+      var actions = document.createElement('div');
+      actions.className = 'pdf-actions';
+      var open = document.createElement('a');
+      open.href = pdf.file;
+      open.target = '_blank';
+      open.rel = 'noopener';
+      open.textContent = 'Open PDF';
+      var download = document.createElement('a');
+      download.href = pdf.file;
+      download.download = '';
+      download.textContent = 'Download';
+      actions.appendChild(open);
+      actions.appendChild(download);
+
+      card.appendChild(icon);
+      card.appendChild(info);
+      card.appendChild(actions);
+      list.appendChild(card);
+    });
+    container.appendChild(list);
   }
 
   // list
@@ -156,6 +253,7 @@ footer { position: relative; z-index: 2; text-align: center; color: var(--dim); 
     return '<a class="post" href="#' + p.slug + '" data-slug="' + p.slug + '"><time>' + p.date + '</time><h2>' + p.title + '</h2><p>' + p.summary +
       '</p><div class="foot"><div class="chips">' + chips(p.tags) + '</div><span class="read">read &rarr;</span></div></a>';
   }).join('');
+  typesetMath(grid);
   var tiles = Array.prototype.slice.call(grid.children);
 
   var all = [];
@@ -193,7 +291,11 @@ footer { position: relative; z-index: 2; text-align: center; color: var(--dim); 
       document.getElementById('rMeta').textContent = p.date;
       document.getElementById('rTitle').textContent = p.title;
       document.getElementById('rChips').innerHTML = chips(p.tags);
-      document.getElementById('rBody').innerHTML = p.body;
+      renderPdfAttachments(document.getElementById('rAttachments'), p.pdfs);
+      var body = document.getElementById('rBody');
+      if (window.MathJax && window.MathJax.typesetClear) window.MathJax.typesetClear([body]);
+      body.innerHTML = p.body;
+      typesetMath(body);
       document.getElementById('rPager').innerHTML = link(POSTS[i + 1], '\u2190 older') + link(POSTS[i - 1], 'newer \u2192');
       listView.style.display = 'none'; readerView.style.display = 'block';
       document.title = p.title + ' | ' + baseTitle;
