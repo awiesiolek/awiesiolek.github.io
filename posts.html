@@ -147,6 +147,7 @@ footer { position: relative; z-index: 2; text-align: center; color: var(--dim); 
   // Add optional pdfs: [{ title: '...', file: 'pdfs/file.pdf', description: '...' }]; file paths are relative to this page.
   // Newest first. Body is plain HTML: <p>, <h3>, <pre><code>, <blockquote>.
   var POSTS = [
+    
     { slug: 'number-theory-problem', date: '2026-10-20', title: 'Post title about a problem you enjoyed',
       summary: 'One-line summary of what the post covers and why it’s interesting. Add a second sentence here if you like, there is room for it.',
       tags: [['number theory','s']],
@@ -161,13 +162,7 @@ footer { position: relative; z-index: 2; text-align: center; color: var(--dim); 
       body: '<p>The background is a canvas with falling maths glyphs and the occasional prime. The text sits on a soft vignette so it always stays readable.</p><pre><code>ctx.fillStyle = \'rgba(6,10,8,0.09)\';\nctx.fillRect(0, 0, w, h);</code></pre><p>That one translucent fill each frame is what makes the trails fade.</p>' },
     { slug: 'placeholder-geometry', date: '2026-08-30', title: 'Placeholder post',
       summary: 'Replace with a real title and summary. Newest posts go first.',
-      tags: [['geometry','s']], body: '<p>Placeholder text.</p>' },
-    { slug: 'placeholder-ml', date: '2026-08-12', title: 'Placeholder post',
-      summary: 'Another teaser for a project write-up or a short explanation.',
-      tags: [['Python','t'],['machine learning','s']], body: '<p>Placeholder text.</p>' },
-    { slug: 'placeholder-algebra', date: '2026-07-25', title: 'Placeholder post',
-      summary: 'One more example so the grid has something to scroll through.',
-      tags: [['algebra','s'],['notes','t']], body: '<p>Placeholder text.</p>' }
+      tags: [['geometry','s']], body: '<p>Placeholder text.</p>' }
   ];
 
   var listView = document.getElementById('listView'), readerView = document.getElementById('readerView');
